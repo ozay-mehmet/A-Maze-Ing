@@ -44,3 +44,53 @@ class MazeData:
     entry: Cell
     exit: Cell
     grid: List[List[int]]
+
+
+class MazeGenerator:
+
+    def __init__(self, width: int, height: int,
+                 entry: Cell, exit: Cell) -> None:
+        self.width = width
+        self.height = height
+        self.entry = entry
+        self.exit = exit
+        self._validate_dimensions()
+        self.grid: List[List[int]] = [
+            [int(ALL_WALLS)] * self.width for _ in range(self.height)
+        ]
+
+    def _in_bounds(self, cell: Cell) -> bool:
+        return 0 <= cell[0] < self.height and 0 <= cell[1] < self.width
+
+    def _validate_dimensions(self) -> None:
+        if self.width < 2 or self.height < 2:
+            raise ValueError("WIDTH ve HEIGHT en az 2 olmalı.")
+        if not self._in_bounds(self.entry):
+            raise ValueError("ENTRY labirentin dışında.")
+        if not self._in_bounds(self.exit):
+            raise ValueError("EXIT labirentin dışında.")
+        if self.entry == self.exit:
+            raise ValueError("ENTRY ve EXIT aynı hücre olamaz.")
+
+    def generate(self) -> MazeData:
+        return MazeData(
+            width=self.width,
+            height=self.height,
+            grid=self.grid,
+            entry=self.entry,
+            exit=self.exit,
+        )
+
+
+def main() -> None:
+    gen = MazeGenerator(width=10, height=10, entry=(0, 0), exit=(9, 9))
+    data = gen.generate()
+    for row in data.grid:
+        print(row)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except ValueError as e:
+        print(f"Error: {e}")
