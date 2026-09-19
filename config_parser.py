@@ -134,30 +134,30 @@ def load_config(path: Path) -> MazeConfig:
     width = parse_int("WIDTH", raw["WIDTH"])
     height = parse_int("HEIGHT", raw["HEIGHT"])
     if width < 2 or height < 2:
-        raise ConfigError("WIDTH and HEIGHT must be at least 2")
+        raise ConfigError("WIDTH ve HEIGHT en az 2 olmalı")
 
     entry = parse_coordinate("ENTRY", raw["ENTRY"])
     exit_cell = parse_coordinate("EXIT", raw["EXIT"])
 
     if entry[0] >= height or entry[1] >= width:
         raise ConfigError(
-            f"ENTRY coordinates ({entry[1]},{entry[0]}) are out of bounds "
-            f"for maze size {width}x{height}"
+            f"ENTRY koordinatları ({entry[1]},{entry[0]}) labirent boyutlarının dışında."
+            f"labirent boyutu {width}x{height}"
         )
     if exit_cell[0] >= height or exit_cell[1] >= width:
         ex_x, ex_y = exit_cell[1], exit_cell[0]
         raise ConfigError(
-            f"EXIT coordinates ({ex_x},{ex_y}) are out of bounds "
-            f"for maze size {width}x{height}"
+            f"EXIT koordinatları ({ex_x},{ex_y}) labirent boyutlarının dışında."
+            f"labirent boyutu {width}x{height}"
         )
     if entry == exit_cell:
-        raise ConfigError("ENTRY and EXIT coordinates must be different")
+        raise ConfigError("ENTRY ve EXIT koordinatları aynı olamaz")
 
     perfect = parse_bool("PERFECT", raw["PERFECT"])
 
     output_file = raw["OUTPUT_FILE"]
     if not output_file:
-        raise ConfigError("OUTPUT_FILE must not be empty")
+        raise ConfigError("OUTPUT_FILE boş olamaz")
 
     seed: Optional[int] = None
     if raw.get("SEED", "") != "":
