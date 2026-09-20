@@ -1,0 +1,16 @@
+# Default değerler
+WIDTH=20
+HEIGHT=15
+
+# Giriş çıkış koordinatları
+ENTRY=0,0
+EXIT=19,14
+
+# Output dosyası
+OUTPUT_FILE=maze.txt
+
+# Perfect modu
+PERFECT=True
+
+# Opsiyonel ayar
+# SEED=42
