@@ -10,10 +10,13 @@ A-Maze-ing is a Python maze generator and visualizer. The program reads a config
 
 * `a_maze_ing.py` — main entry point for configuration-driven maze generation.
 * `mazegen.py` — reusable maze generation module with `MazeGenerator` and `MazeData`.
+* `visualizer.py` — terminal (ASCII) renderer and interactive menu (re-generate, toggle path, change colours).
 * `config.txt` — example configuration file for the project.
 * `requirements.txt` — Python dependencies for linting and type checking.
 * `.gitignore` — ignored Python artifacts.
 * `maze_analyzer.py` — analyzer script provided by the subject for validating outputs.
+* `config_parser.py` — reads and validates the configuration file.
+* `Makefile` — `install`, `run`, `debug`, `clean`, `lint`, `lint-strict` rules.
 
 ## Features
 
@@ -165,4 +168,4 @@ print(maze_data.footer_lines())
 | Member  | Role                                     |
 | ------- | ---------------------------------------- |
 | musipit | implementation, testing, README, mazegen |
-|  mozay  | 
+|  mozay  | config parser, visualizer, main program  |
