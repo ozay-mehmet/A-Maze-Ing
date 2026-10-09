@@ -1,3 +1,15 @@
+# ************************************************************************* #
+#                                                                           #
+#                                                      :::      ::::::::    #
+#  visualizer.py                                     :+:      :+:    :+:    #
+#                                                  +:+ +:+         +:+      #
+#  By: mozay <mozay@student.42kocaeli.com.tr>    +#+  +:+       +#+         #
+#                                              +#+#+#+#+#+   +#+            #
+#  Created: 2026/10/09 19:36:12 by mozay           #+#    #+#               #
+#  Updated: 2026/10/09 19:36:13 by mozay           ###   ########.fr        #
+#                                                                           #
+# ************************************************************************* #
+
 from __future__ import annotations
 from dataclasses import dataclass
 import os
