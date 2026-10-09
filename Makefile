@@ -1,4 +1,4 @@
-PYTHON = python
+PYTHON = python3
 MAIN = a_maze_ing.py
 CONFIG = config.txt
 
