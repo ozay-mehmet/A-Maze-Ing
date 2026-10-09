@@ -6,7 +6,7 @@
 #  By: mozay <mozay@student.42kocaeli.com.tr>    +#+  +:+       +#+         #
 #                                              +#+#+#+#+#+   +#+            #
 #  Created: 2026/09/12 15:40:59 by mozay           #+#    #+#               #
-#  Updated: 2026/09/12 18:13:49 by mozay           ###   ########.fr        #
+#  Updated: 2026/10/09 18:31:40 by mozay           ###   ########.fr        #
 #                                                                           #
 # ************************************************************************* #
 
@@ -141,13 +141,15 @@ def load_config(path: Path) -> MazeConfig:
 
     if entry[0] >= height or entry[1] >= width:
         raise ConfigError(
-            f"ENTRY koordinatları ({entry[1]},{entry[0]}) labirent boyutlarının dışında."
+            f"ENTRY koordinatları ({entry[1]},{entry[0]}) "
+            f"labirent boyutlarının dışında."
             f"labirent boyutu {width}x{height}"
         )
     if exit_cell[0] >= height or exit_cell[1] >= width:
         ex_x, ex_y = exit_cell[1], exit_cell[0]
         raise ConfigError(
-            f"EXIT koordinatları ({ex_x},{ex_y}) labirent boyutlarının dışında."
+            f"EXIT koordinatları ({ex_x},{ex_y}) "
+            f"labirent boyutlarının dışında."
             f"labirent boyutu {width}x{height}"
         )
     if entry == exit_cell:
