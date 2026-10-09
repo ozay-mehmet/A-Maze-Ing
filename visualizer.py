@@ -24,14 +24,6 @@ WALL_COLORS: Palette = (
     ("White", "\033[37m"),
 )
 
-PATTERN_COLORS: Palette = (
-    ("Bright Magenta", "\033[1;95m"),
-    ("Bright Red", "\033[1;91m"),
-    ("Bright Cyan", "\033[1;96m"),
-    ("Bright Yellow", "\033[1;93m"),
-    ("Bright White", "\033[1;97m"),
-)
-
 RESET = "\033[0m"
 BOLD = "\033[1m"
 GREEN_BOLD = "\033[1;92m"
@@ -42,15 +34,14 @@ _LETTER_TO_DIRECTION: Dict[str, Direction] = {d.letter: d for d in Direction}
 
 MOON = "🌑"
 SUN = "🌕"
-FOUR_WIDTH = 3
 
 
 @dataclass
 class VisualizerColors:
-    # Görselleştiricinin anlık durumu: renk indeksleri ve yol görünürlüğü.
+    # Görselleştiricinin anlık durumu: duvar rengi, 42 simgesi, yol.
 
     wall_color_idx: int = 0
-    pattern_color_idx: int = 0
+    use_sun: bool = False  # False: 42 deseni ay, True: güneş
     show_path: bool = True
 
 
@@ -82,8 +73,7 @@ def _cell_symbol(
     cell: Cell,
     data: MazeData,
     path_cells: Set[Cell],
-    pattern_color: str,
-    sun_from_col: int,
+    pattern_symbol: str,
 ) -> str:
     # hücrelerin içine yazılan şeyler belirlendi
     if cell == data.entry:
@@ -91,8 +81,7 @@ def _cell_symbol(
     if cell == data.exit:
         return f"{RED_BOLD} M {RESET}"
     if cell in data.pattern_42_cells:
-        symbol = MOON if cell[1] < sun_from_col else SUN
-        return f"{pattern_color} {symbol}{RESET}"
+        return f" {pattern_symbol}"
     if cell in path_cells:
         return f"{YELLOW_BOLD} * {RESET}"
     return "   "
@@ -103,18 +92,13 @@ def render_maze_to_string(data: MazeData, state: VisualizerColors) -> str:
     wall_name, wall_color = WALL_COLORS[
         state.wall_color_idx % len(WALL_COLORS)
     ]
-    pattern_name, pattern_color = PATTERN_COLORS[
-        state.pattern_color_idx % len(PATTERN_COLORS)
-    ]
+    pattern_symbol = SUN if state.use_sun else MOON
+    pattern_name = "Sun" if state.use_sun else "Moon"
     path_cells = (
         _get_path_cells(data.entry, data.shortest_path)
         if state.show_path
         else set()
     )
-
-    # "4" ve "2" aynı kümede tutulur; sol sınırdan 3 sütun sonrası "2"dir.
-    pattern_cols = [c for _, c in data.pattern_42_cells]
-    sun_from_col = min(pattern_cols) + FOUR_WIDTH if pattern_cols else 0
 
     mode_str = "PERFECT" if data.is_perfect else "PAC-MAN"
     lines: List[str] = [
@@ -136,9 +120,7 @@ def render_maze_to_string(data: MazeData, state: VisualizerColors) -> str:
             else:
                 row_parts.append(" ")
             row_parts.append(
-                _cell_symbol(
-                    (r, c), data, path_cells, pattern_color, sun_from_col
-                )
+                _cell_symbol((r, c), data, path_cells, pattern_symbol)
             )
 
         # Satırdaki son hücrenin sağ sınırı
@@ -157,7 +139,7 @@ def render_maze_to_string(data: MazeData, state: VisualizerColors) -> str:
         f"{BOLD}[R]{RESET} Re-generate | "
         f"{BOLD}[P]{RESET} Toggle Path | "
         f"{BOLD}[C]{RESET} Wall Color | "
-        f"{BOLD}[4]{RESET} 42 Color | "
+        f"{BOLD}[4]{RESET} 42 Moon/Sun | "
         f"{BOLD}[M]{RESET} Mode | "
         f"{BOLD}[Q]{RESET} Quit"
     )
@@ -194,7 +176,7 @@ def run_visualizer(
     output_path: Optional[Path] = None,
 ) -> None:
     # Labirenti bir kez basar veya etkileşimli menüyü çalıştırır.
-    data = initial_data # ilk üretilen labirent
+    data = initial_data  # ilk üretilen labirent
     state = VisualizerColors()
     curr_perfect = data.is_perfect
     curr_seed = data.seed
@@ -231,9 +213,7 @@ def run_visualizer(
                 state.wall_color_idx + 1
             ) % len(WALL_COLORS)
         elif key == "4":
-            state.pattern_color_idx = (
-                state.pattern_color_idx + 1
-            ) % len(PATTERN_COLORS)
+            state.use_sun = not state.use_sun
         elif key == "m":
             curr_perfect = not curr_perfect
             data = rebuild()
