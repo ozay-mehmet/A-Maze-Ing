@@ -10,7 +10,7 @@ EXIT=19,14
 OUTPUT_FILE=maze.txt
 
 # Perfect modu
-PERFECT=True
+PERFECT=False
 
 # Opsiyonel ayar
 # SEED=42
