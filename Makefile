@@ -11,8 +11,13 @@ run:
 debug:
 	$(PYTHON) -m pdb $(MAIN) $(CONFIG)
 
+package:
+	$(PYTHON) -m pip wheel . -w . --no-deps
+	tar -czf mazegen.tar.gz pyproject.toml LICENSE.md README.md mazegen
+	cp mazegen.tar.gz mazegen-1.0.0.tar.gz
+
 clean:
-	$(PYTHON) -c "import shutil, pathlib; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__')]; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('.mypy_cache')]"
+	$(PYTHON) -c "import shutil, pathlib; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__')]; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('.mypy_cache')]; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('*.egg-info')]; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('build') if p.is_dir()]"
 
 lint:
 	flake8 .
@@ -22,4 +27,4 @@ lint-strict:
 	flake8 .
 	$(PYTHON) -m mypy . --strict
 
-.PHONY: install run debug clean lint lint-strict
+.PHONY: install run debug package clean lint lint-strict
