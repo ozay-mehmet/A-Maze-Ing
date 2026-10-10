@@ -6,7 +6,7 @@
 #  By: mozay <mozay@student.42kocaeli.com.tr>    +#+  +:+       +#+         #
 #                                              +#+#+#+#+#+   +#+            #
 #  Created: 2026/10/09 19:36:12 by mozay           #+#    #+#               #
-#  Updated: 2026/10/09 19:36:13 by mozay           ###   ########.fr        #
+#  Updated: 2026/10/10 22:50:00 by mozay           ###   ########.fr        #
 #                                                                           #
 # ************************************************************************* #
 
@@ -50,15 +50,15 @@ SUN = "🌕"
 
 @dataclass
 class VisualizerColors:
-    # Görselleştiricinin anlık durumu: duvar rengi, 42 simgesi, yol.
+    """Görselleştiricinin renk, desen ve yol görünürlüğü durumunu saklar."""
 
     wall_color_idx: int = 0
-    use_sun: bool = False  # False: 42 deseni ay, True: güneş
+    use_sun: bool = False
     show_path: bool = True
 
 
 def _get_path_cells(entry: Cell, shortest_path: str) -> Set[Cell]:
-    # En kısa yolun ürettiği hücreleri oluşturur.
+    """En kısa yolun geçtiği tüm hücre koordinatlarını küme olarak üretir."""
     cells: Set[Cell] = {entry}
     curr = entry
     for letter in shortest_path:
@@ -69,7 +69,7 @@ def _get_path_cells(entry: Cell, shortest_path: str) -> Set[Cell]:
 
 
 def _horizontal_line(row: List[int], side: Direction, wall_color: str) -> str:
-    # hücrenin duvar çizgilerini üretir +---+
+    """Hücre satırının yatay duvar çizgisini (+---+ formatında) üretir."""
     parts: List[str] = []
     for value in row:
         parts.append("+")
@@ -87,7 +87,7 @@ def _cell_symbol(
     path_cells: Set[Cell],
     pattern_symbol: str,
 ) -> str:
-    # hücrelerin içine yazılan şeyler belirlendi
+    """Hücrenin içine basılacak sembolü (giriş, çıkış, yol veya 42) seçer."""
     if cell == data.entry:
         return f"{GREEN_BOLD} M {RESET}"
     if cell == data.exit:
@@ -100,7 +100,7 @@ def _cell_symbol(
 
 
 def render_maze_to_string(data: MazeData, state: VisualizerColors) -> str:
-    # başlık kısmı
+    """Labirenti terminale yazdırılmaya hazır metin dizesine dönüştürür."""
     wall_name, wall_color = WALL_COLORS[
         state.wall_color_idx % len(WALL_COLORS)
     ]
@@ -135,7 +135,6 @@ def render_maze_to_string(data: MazeData, state: VisualizerColors) -> str:
                 _cell_symbol((r, c), data, path_cells, pattern_symbol)
             )
 
-        # Satırdaki son hücrenin sağ sınırı
         if grid[r][data.width - 1] & int(Direction.EAST):
             row_parts.append(f"{wall_color}|{RESET}")
         else:
@@ -148,22 +147,18 @@ def render_maze_to_string(data: MazeData, state: VisualizerColors) -> str:
 
     lines.append("")
     lines.append(
-        f"{BOLD}[R]{RESET} Re-generate | "
-        f"{BOLD}[P]{RESET} Toggle Path | "
-        f"{BOLD}[C]{RESET} Wall Color | "
-        f"{BOLD}[4]{RESET} 42 Moon/Sun | "
-        f"{BOLD}[M]{RESET} Mode | "
-        f"{BOLD}[Q]{RESET} Quit"
+        f"{BOLD}[1/R]{RESET} Re-generate | "
+        f"{BOLD}[2/P]{RESET} Toggle Path | "
+        f"{BOLD}[3/C]{RESET} Wall Color | "
+        f"{BOLD}[4/Q]{RESET} Quit | "
+        f"{BOLD}[5]{RESET} 42 Icon | "
+        f"{BOLD}[M]{RESET} Mode"
     )
     return "\n".join(lines)
 
 
 def _read_single_key() -> str:
-    # Tek bir tuş vuruşunu Enter tuşuna basmadan okur.
-    # q + Enter demeden sadece q ya bastık
-
-    # termios/tty yalnızca Unix'te vardır; Windows'ta da
-    # import edilebilsin diye burada içe aktardık.
+    """Terminalden Enter tuşuna basılmasına gerek kalmadan tek tuş okur."""
     import termios
     import tty
 
@@ -187,19 +182,17 @@ def run_visualizer(
     generator_factory: Callable[[bool, Optional[int]], MazeData],
     output_path: Optional[Path] = None,
 ) -> None:
-    # Labirenti bir kez basar veya etkileşimli menüyü çalıştırır.
-    data = initial_data  # ilk üretilen labirent
+    """Terminal görselleştiricisini ve kullanıcı menüsünü çalıştırır."""
+    data = initial_data
     state = VisualizerColors()
     curr_perfect = data.is_perfect
     curr_seed = data.seed
 
     if not sys.stdin.isatty():
-        # Etkileşimli olmayan mod: bir kez çiz ve çık
         print(render_maze_to_string(data, state))
         return
 
     def rebuild() -> MazeData:
-        # Mevcut mod ve seed ile yeni labirent üretip dosyaya yazar.
         new_data = generator_factory(curr_perfect, curr_seed)
         if output_path is not None:
             write_maze_to_file(new_data, output_path)
@@ -212,23 +205,26 @@ def run_visualizer(
 
         key = _read_single_key().lower()
 
-        if not key or key in ("q", "\x03"):
+        if not key or key in ("q", "4", "\x03"):
             break
-        if key == "r":
+        if key in ("r", "1"):
             if curr_seed is not None:
                 curr_seed += 1
             data = rebuild()
-        elif key == "p":
+        elif key in ("p", "2"):
             state.show_path = not state.show_path
-        elif key == "c":
+        elif key in ("c", "3"):
             state.wall_color_idx = (
                 state.wall_color_idx + 1
             ) % len(WALL_COLORS)
-        elif key == "4":
+        elif key == "5":
             state.use_sun = not state.use_sun
         elif key == "m":
-            curr_perfect = not curr_perfect
-            data = rebuild()
+            try:
+                curr_perfect = not curr_perfect
+                data = rebuild()
+            except ValueError:
+                curr_perfect = not curr_perfect
 
-    sys.stdout.write("\nGörüşürüüzzzz!\n")
+    sys.stdout.write("\nExiting A-Maze-Ing.\n")
     sys.stdout.flush()
