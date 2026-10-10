@@ -9,7 +9,10 @@ from visualizer import run_visualizer
 
 
 def main() -> int:
-    """Main program entry point."""
+    """Ana program giriş noktası.
+
+    Yapılandırmayı okur, labirenti üretir ve kullanıcıya gösterir.
+    """
     if len(sys.argv) != 2:
         sys.stderr.write("Usage: python3 a_maze_ing.py <config_file>\n")
         return 1
@@ -25,6 +28,7 @@ def main() -> int:
         return 1
 
     def make_maze(perfect: bool, seed: Optional[int]) -> MazeData:
+        """Belirtilen perfect modu ve seed ile yeni labirent üretir."""
         gen = MazeGenerator(
             width=config.width,
             height=config.height,
